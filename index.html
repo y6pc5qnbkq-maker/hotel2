@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HospedaPro - Sistema de Gestión Hotelera</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Ocultar flechas en inputs numéricos */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        body {
+            background-color: #f3f4f6;
+            margin: 0;
+        }
+
+        /* Animaciones */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Scrollbar personalizado */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Ocultar elementos */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Sidebar móvil */
+        #sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease-in-out;
+        }
+
+        #sidebar.open {
+            transform: translateX(0);
+        }
+
+        @media (min-width: 1024px) {
+            #sidebar {
+                transform: translateX(0);
+            }
+        }
+
+        /* Estilos adicionales para páginas */
+        .card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .stat-box.warning {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+        }
+
+        .stat-box.danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
+        }
+
+        .stat-box.success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .stat-box h3 {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-bottom: 0.625rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03125rem;
+        }
+
+        .stat-box .value {
+            font-size: 2.25rem;
+            font-weight: 900;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f9fafb;
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.03125rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        td {
+            padding: 1rem;
+            font-size: 0.875rem;
+            color: #374151;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.375rem 0.75rem;
+            border-radius: 1.25rem;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03125rem;
+        }
+
+        .status-disponible {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-ocupada {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-mantenimiento {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-confirmada {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-checkin {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-checkout {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .form-group-inline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group-inline>div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group-inline label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .form-group-inline input,
+        .form-group-inline select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.625rem;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+        }
+
+        .form-group-inline input:focus,
+        .form-group-inline select:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.625rem;
+            margin-top: 1.5625rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.625rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #111827 0%, #000000 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .alert {
+            padding: 1rem 1.25rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1.25rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert.show {
+            display: flex;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-20 {
+            margin-top: 1.25rem;
+        }
+
+        .loading {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #f59e0b;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .menu-section {
+            margin-bottom: 0.25rem;
+        }
+
+        .menu-item {
+            padding: 0.875rem 1.875rem;
+            color: #d1d5db;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu-item i {
+            width: 1.25rem;
+            text-align: center;
+            font-size: 1rem;
+        }
+
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .submenu.open {
+            max-height: 500px;
+        }
+
+        .submenu-item {
+            padding: 0.75rem 1.875rem 0.75rem 3.875rem;
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+        }
+
+        .submenu-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fbbf24;
+        }
+
+        .submenu-item i {
+            font-size: 0.875rem;
+            width: 1rem;
+            text-align: center;
+        }
+
+        /* --- QUICK OPERATIONS STYLES (PREMIUM) --- */
+        .quick-section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .quick-section-subtitle {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .quick-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            border: 1px solid #f3f4f6;
+            height: 100%;
+        }
+
+        .quick-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .icon-box-sm {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .icon-yellow {
+            background: #fffbe6;
+            color: #d97706;
+        }
+
+        .icon-red {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        .card-heading {
+            font-size: 1.125rem;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .quick-label {
+            display: block;
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #9ca3af;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .quick-input,
+        .quick-select {
+            width: 100%;
+            background-color: #f9fafb;
+            border: 1px solid #f3f4f6;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            color: #1f2937;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .quick-input:focus,
+        .quick-select:focus {
+            background-color: #fff;
+            border-color: #e5e7eb;
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-confirm {
+            width: 100%;
+            background-color: #0f172a;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.025em;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-confirm:hover {
+            background-color: #1e293b;
+        }
+
+        .checkout-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .checkout-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: #fafafa;
+            border-radius: 1rem;
+            border: 1px solid #f3f4f6;
+        }
+
+        .room-badge {
+            background: white;
+            font-weight: 800;
+            color: #111827;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e5e7eb;
+            margin-right: 1rem;
+        }
+
+        .room-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .room-type {
+            font-weight: 700;
+            color: #374151;
+            font-size: 0.9rem;
+        }
+
+        .room-status {
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #9ca3af;
+        }
+
+        .btn-checkout-sm {
+            padding: 0.5rem 1rem;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            background: white;
+            border-radius: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-checkout-sm:hover {
+            background: #fef2f2;
+        }
+
+        .quick-label {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 0.5rem;
+            display: block;
+            margin-left: 0.25rem;
+        }
+
+        .quick-input,
+        .quick-select {
+            width: 100%;
+            background: #f9fafb;
+            border: 1px solid #f3f4f6;
+            border-radius: 0.875rem;
+            padding: 1.1rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            transition: all 0.2s ease;
+            appearance: none;
+        }
+
+        .quick-input:focus,
+        .quick-select:focus {
+            background: white;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+            outline: none;
+        }
+
+        .btn-confirm {
+            background: #0f172a;
+            color: white;
+            width: 100%;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-confirm:hover {
+            background: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        .checkout-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem;
+            background: white;
+            border: 1px solid #f3f4f6;
+            border-radius: 1.25rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .checkout-row:hover {
+            border-color: #fee2e2;
+            box-shadow: 0 4px 12px rgba(254, 226, 226, 0.3);
+        }
+
+        .room-badge {
+            background: #f9fafb;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: #374151;
+        }
+
+        .room-info {
+            flex: 1;
+            margin-left: 1.25rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .room-type {
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #1f2937;
+        }
+
+        .room-status {
+            font-size: 0.65rem;
+            font-weight: 800;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        .room-status.occupied {
+            color: #ef4444;
+        }
+
+        .btn-checkout-sm {
+            border: 1px solid #fee2e2;
+            background: #fff;
+            color: #ef4444;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-checkout-sm:hover {
+            background: #ef4444;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Página de Login -->
+    <div id="loginPage" class="min-h-screen bg-gray-900 flex items-center justify-center p-4 relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <div class="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-amber-500 rounded-full blur-[120px]"></div>
+            <div class="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-amber-700 rounded-full blur-[120px]">
+            </div>
+        </div>
+
+        <div class="w-full max-w-md relative z-10">
+            <div class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden">
+                <div class="p-8 text-center bg-gray-50 border-b border-gray-100">
+                    <div
+                        class="w-20 h-20 bg-amber-500 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl rotate-3 transform transition-transform hover:rotate-0">
+                        <i class="fas fa-hotel text-gray-900 text-3xl"></i>
+                    </div>
+                    <h1 class="text-3xl font-black text-gray-900 tracking-tight">HospedaPro</h1>
+                    <p class="text-gray-400 text-sm font-medium uppercase tracking-widest mt-1">Gestión Hotelera</p>
+                </div>
+
+                <form id="loginForm" class="p-8 space-y-6">
+                    <div id="errorMessage"
+                        class="hidden bg-red-50 text-red-600 p-4 rounded-2xl text-xs font-bold flex items-center gap-3">
+                        <i class="fas fa-exclamation-circle text-lg"></i>
+                        <span id="errorText"></span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-gray-500 uppercase ml-2">Email del sistema</label>
+                            <div class="relative">
+                                <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="email" id="loginEmail" required placeholder="usuario@hospedapro.com"
+                                    class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 transition-all text-sm">
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold text-gray-500 uppercase ml-2">Contraseña</label>
+                            <div class="relative">
+                                <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="password" id="loginPassword" required placeholder="••••••••"
+                                    class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl outline-none focus:ring-4 focus:ring-amber-500/10 focus:border-amber-500 transition-all text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-4 rounded-2xl font-black text-white bg-gray-900 hover:bg-black shadow-xl transform transition-all active:scale-95 flex items-center justify-center gap-3">
+                        <span>ACCEDER AL PANEL</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+
+                    <div onclick="fillDemoCredentials()"
+                        class="mt-4 p-4 bg-amber-50 border border-amber-100 rounded-2xl cursor-pointer hover:bg-amber-100 transition-colors group">
+                        <p
+                            class="text-[10px] font-bold text-amber-600 uppercase tracking-widest mb-2 flex items-center gap-2">
+                            <i class="fas fa-info-circle"></i> Credenciales de Demo (Clic para usar)
+                        </p>
+                        <div class="flex justify-between text-xs font-medium text-amber-800">
+                            <span>User: <span class="font-bold">admin@hospedapro.com</span></span>
+                            <span>Pass: <span class="font-bold">admin123</span></span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <p class="text-center text-gray-500 text-[10px] mt-8 font-medium uppercase tracking-[0.2em]">
+                Powered by HospedaPro Cloud v1.0
+            </p>
+        </div>
+    </div>
+
+    <!-- Aplicación Principal -->
+    <div id="mainApp" class="hidden flex min-h-screen bg-gray-50 overflow-x-hidden">
+        <!-- Sidebar -->
+        <div id="sidebar"
+            class="fixed inset-y-0 left-0 z-50 w-64 bg-gray-900 text-white flex flex-col h-screen overflow-y-auto shadow-2xl lg:translate-x-0">
+            <div class="p-8 text-center border-b border-gray-800 bg-gradient-to-b from-gray-900 to-black relative">
+                <button id="closeSidebar" class="lg:hidden absolute top-4 right-4 text-gray-500 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+                <div
+                    class="w-16 h-16 bg-gradient-to-tr from-amber-500 to-yellow-400 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg ring-4 ring-amber-500/20">
+                    <i class="fas fa-user-tie text-2xl text-gray-900"></i>
+                </div>
+                <h3 id="userName" class="text-sm font-bold text-white tracking-wide uppercase truncate">Usuario</h3>
+                <div class="mt-2 inline-block px-3 py-1 bg-amber-500/10 border border-amber-500/20 rounded-full">
+                    <p id="userRole" class="text-[9px] text-amber-500 font-black tracking-[0.2em] uppercase">Cargando...
+                    </p>
+                </div>
+            </div>
+
+            <nav id="sidebarMenu" class="flex-1 py-4">
+                <!-- El menú se generará dinámicamente -->
+            </nav>
+        </div>
+
+        <!-- Overlay para móvil -->
+        <div id="overlay" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-40 lg:hidden"></div>
+
+        <!-- Contenido Principal -->
+        <div class="flex-1 flex flex-col min-w-0 lg:ml-64 transition-all duration-300">
+            <!-- Topbar -->
+            <header
+                class="h-16 bg-white border-b border-gray-200 px-4 md:px-8 flex items-center justify-between sticky top-0 z-40">
+                <div class="flex items-center gap-4">
+                    <button id="menuButton"
+                        class="lg:hidden w-10 h-10 flex items-center justify-center text-gray-500 hover:bg-gray-100 rounded-xl transition-colors">
+                        <i class="fas fa-bars text-lg"></i>
+                    </button>
+                    <h1 class="text-lg md:text-xl font-bold text-gray-800 truncate">HospedaPro</h1>
+                </div>
+
+                <div class="flex items-center gap-3 md:gap-6">
+                    <div class="relative">
+                        <button id="notificationButton"
+                            class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-amber-500 transition-colors relative">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span
+                                class="absolute top-2 right-2 bg-red-500 text-white text-[8px] w-4 h-4 rounded-full flex items-center justify-center border-2 border-white">3</span>
+                        </button>
+                    </div>
+
+                    <div class="hidden sm:block h-6 w-[1px] bg-gray-200"></div>
+
+                    <button id="logoutButton"
+                        class="flex items-center gap-2 text-gray-700 hover:text-red-500 transition-colors font-bold text-xs md:text-sm">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="hidden sm:inline">Salir</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Contenido de las páginas -->
+            <main class="flex-1 p-4 md:p-8 overflow-y-auto">
+                <div id="pageContent" class="max-w-7xl mx-auto">
+                    <!-- El contenido se cargará dinámicamente -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Contenedor de Modales -->
+    <div id="modalContainer"
+        class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <!-- El contenido del modal se insertará aquí -->
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Global Error Handler for Debugging
+        window.onerror = function (msg, url, line, col, error) {
+            const errorDiv = document.createElement('div');
+            errorDiv.style.position = 'fixed';
+            errorDiv.style.top = '0';
+            errorDiv.style.left = '0';
+            errorDiv.style.width = '100%';
+            errorDiv.style.background = '#fee2e2';
+            errorDiv.style.color = '#991b1b';
+            errorDiv.style.padding = '1rem';
+            errorDiv.style.zIndex = '9999';
+            errorDiv.style.borderBottom = '1px solid #ef4444';
+            errorDiv.innerHTML = `<strong>Error de JS:</strong> ${msg} <br> <span style="font-size:0.8em">${url}:${line}</span>`;
+            document.body.appendChild(errorDiv);
+            return false;
+        };
+    </script>
+    <script src="js/config.js?v=53"></script>
+    <script src="js/utils.js?v=53"></script>
+    <script src="js/auth.js?v=53"></script>
+    <script src="js/ui.js?v=53"></script>
+    <script src="js/pages.js?v=53"></script>
+    <script src="js/app.js?v=53"></script>
+
+    <script>
+        // Función para llenar credenciales de demo
+        function fillDemoCredentials() {
+            document.getElementById('loginEmail').value = 'admin@hospedapro.com';
+            document.getElementById('loginPassword').value = 'admin123';
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const btn = e.target.querySelector('button[type="submit"]');
+            const btnOriginalHtml = btn.innerHTML;
+
+            // Bloquear botón para evitar spam (prevención de colapso)
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AUTENTICANDO...';
+
+            // Mostrar aviso de lentitud si tarda más de 8 segundos
+            const slowConnTimeout = setTimeout(() => {
+                if (btn.disabled) {
+                    document.getElementById('errorMessage').classList.remove('hidden');
+                    document.getElementById('errorMessage').classList.remove('alert-danger');
+                    document.getElementById('errorMessage').classList.add('alert-warning');
+                    document.getElementById('errorText').textContent = 'El servidor está respondiendo lento, por favor espera un momento...';
+                }
+            }, 8000);
+
+            try {
+                const loggedIn = await Auth.login(email, password);
+                clearTimeout(slowConnTimeout);
+
+                if (loggedIn) {
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> INICIANDO PANEL...';
+                    document.getElementById('loginPage').classList.add('hidden');
+                    document.getElementById('mainApp').classList.remove('hidden');
+                    await App.init();
+                } else {
+                    document.getElementById('errorMessage').classList.remove('hidden');
+                    document.getElementById('errorMessage').classList.remove('alert-warning');
+                    document.getElementById('errorMessage').classList.add('alert-danger');
+                    document.getElementById('errorText').textContent = 'Credenciales inválidas';
+                    btn.disabled = false;
+                    btn.innerHTML = btnOriginalHtml;
+                }
+            } catch (err) {
+                clearTimeout(slowConnTimeout);
+                console.error(err);
+                document.getElementById('errorMessage').classList.remove('hidden');
+                document.getElementById('errorMessage').classList.remove('alert-warning');
+                document.getElementById('errorMessage').classList.add('alert-danger');
+                document.getElementById('errorText').textContent = 'Error de conexión con el servidor';
+                btn.disabled = false;
+                btn.innerHTML = btnOriginalHtml;
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutButton').addEventListener('click', () => {
+            Auth.logout();
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('loginForm').reset();
+        });
+
+        // Menu móvil - Abrir
+        document.getElementById('menuButton').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('overlay').classList.remove('hidden');
+        });
+
+        // Menu móvil - Cerrar con overlay
+        document.getElementById('overlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.add('hidden');
+        });
+
+        // Menu móvil - Cerrar con botón X
+        document.getElementById('closeSidebar').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('overlay').classList.add('hidden');
+        });
+
+        // Verificar autenticación al cargar
+        document.addEventListener('DOMContentLoaded', () => {
+            if (Auth.isAuthenticated()) {
+                // Ocultar login INMEDIATAMENTE si ya estamos logueados
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('mainApp').classList.remove('hidden');
+                App.init();
+            }
+        });
+    </script>
+</body>
+
+</html>
